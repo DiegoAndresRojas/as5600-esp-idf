@@ -12,6 +12,9 @@
 // Módulo WiFi
 #include "wifi/wifi_manager.h"
 
+// Módulo MQTT
+#include "mqtt/mqtt_manager.h"
+
 static const char *TAG = "MAIN";
 
 void app_main(void)
@@ -30,6 +33,14 @@ void app_main(void)
     ESP_LOGI(TAG, "Inicializando WiFi...");
     if (wifi_manager_init() == ESP_OK) {
         ESP_LOGI(TAG, "✓ WiFi listo para usar\n");
+        
+        // Conectar a MQTT
+        ESP_LOGI(TAG, "Inicializando MQTT...");
+        if (mqtt_manager_init() == ESP_OK) {
+            ESP_LOGI(TAG, "✓ MQTT listo para usar\n");
+        } else {
+            ESP_LOGW(TAG, "⚠ MQTT no disponible, continuando sin broker\n");
+        }
     } else {
         ESP_LOGW(TAG, "⚠ WiFi no disponible, continuando sin conexión\n");
     }

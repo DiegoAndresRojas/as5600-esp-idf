@@ -6,6 +6,10 @@
 #include "esp_log.h"
 #include <stdio.h>
 
+// Incluir MQTT
+#include "../mqtt/mqtt_manager.h"
+#include "../mqtt/mqtt_config.h"
+
 static const char *TAG = "ENCODER_TASK";
 
 // Declaración externa
@@ -51,6 +55,19 @@ static void encoder_read_task(void *arg)
                     ESP_LOGI(TAG, "│ Posición: %+8.2f mm                  │", 
                              state->position_mm);
                     ESP_LOGI(TAG, "└────────────────────────────────────────┘\n");
+                    
+                    // Publicar posición por MQTT
+                    if (mqtt_is_connected()) {
+                        char mqtt_msg[64];
+                        snprintf(mqtt_msg, sizeof(mqtt_msg), 
+                                "{\"value\":%.2f}", 
+                                state->position_mm);
+                        
+                        // Seleccionar topic según el encoder
+                        const char *topic = (encoder_id == ENCODER_Y_AXIS) ? 
+                                          MQTT_TOPIC_ENCODER_Y : MQTT_TOPIC_ENCODER_X;
+                        mqtt_publish(topic, mqtt_msg, MQTT_QOS_0);
+                    }
                 }
             }
         } else {
