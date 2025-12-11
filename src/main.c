@@ -9,6 +9,9 @@
 #include "encoder/encoder_position.h"
 #include "encoder/encoder_task.h"
 
+// Módulo WiFi
+#include "wifi/wifi_manager.h"
+
 static const char *TAG = "MAIN";
 
 void app_main(void)
@@ -22,6 +25,14 @@ void app_main(void)
     ESP_LOGI(TAG, "- Frecuencia: %d Hz", 1000 / SAMPLING_PERIOD_MS);
     ESP_LOGI(TAG, "- Polea GT2: 20 dientes (40mm/vuelta)");
     ESP_LOGI(TAG, "════════════════════════════════════════\n");
+    
+    // Conectar a WiFi
+    ESP_LOGI(TAG, "Inicializando WiFi...");
+    if (wifi_manager_init() == ESP_OK) {
+        ESP_LOGI(TAG, "✓ WiFi listo para usar\n");
+    } else {
+        ESP_LOGW(TAG, "⚠ WiFi no disponible, continuando sin conexión\n");
+    }
     
     // Inicializar módulo de posicionamiento
     encoder_position_init();
